@@ -1,0 +1,23 @@
+# Ambiente virtual
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dados
+data/
+
+# Modelos treinados
+models/
+
+# Configurações locais
+.env
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
