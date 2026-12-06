@@ -1,17 +1,12 @@
 from pathlib import Path
+from numpy import test
 import pandas as pd
-from sklearn.compose import ColumnTransformer
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
 
 ROOT = Path(__file__).resolve().parents[2]
 DATA_PATH = ROOT / "data" / "raw" / "hour.csv"
 
-df = pd.read_csv(DATA_PATH)
 
-# 1. Data Preparation
-
-# Sorting the dataset by date and hour to ensure chronological order
-df = df.sort_values(["dteday", "hr"]).reset_index(drop = True)
 
 # Target variable for prediction
 target = "cnt"
@@ -35,82 +30,56 @@ features_b = features_a + [
     "weathersit"
 ]
 
-print("\n--- FEATURES A ---")
-print(df[features_a].head())
 
-print("\n--- FEATURES B ---")
-print(df[features_b].head())
+def load_and_split_data(test_size = 0.2):
+    """Load and split the data set in cronological order into training and testing sets."""
+    df = pd.read_csv(DATA_PATH)
 
-print("\n--- TARGET ---")
-print(df[target].head())
+    # 1. Data Preparation
 
-# 2. Splitting the dataset into training and testing sets
+    # Sorting the dataset by date and hour to ensure chronological order
+    df = df.sort_values(["dteday", "hr"]).reset_index(drop = True)
 
-# Splitting the dataset into training and testing sets (80% train, 20% test)
-split_index = int(len(df) * 0.8)
+    # 2. Splitting the dataset into training and testing sets
 
-train = df.iloc[:split_index]
-test = df.iloc[split_index:]
+    # Splitting the dataset into training and testing sets (80% train, 20% test)
+    split_index = int(len(df) * (1 - test_size))
 
-y_train = train[target]
-y_test = test[target]
+    train = df.iloc[:split_index]
+    test = df.iloc[split_index:]
 
-x_train_a = train[features_a]
-x_test_a = test[features_a]
+    y_train = train[target]
+    y_test = test[target]
 
-x_train_b = train[features_b]
-x_test_b = test[features_b]
+    x_train_a = train[features_a]
+    x_test_a = test[features_a]
 
-print("\n--- TRAINING SET ---")
+    x_train_b = train[features_b]
+    x_test_b = test[features_b]
 
-print("Train: ", len(train))
-print("Test: ", len(test))
+    print("\n--- TRAINING SET ---")
 
-print("Model A:")
+    print("Train: ", len(train))
+    print("Test: ", len(test))
 
-print("Training features A shape:", x_train_a.shape)
-print("Test features A shape:", x_test_a.shape)
+    print("Model A:")
 
-print("Model B:")
+    print("Training features A shape:", x_train_a.shape)
+    print("Test features A shape:", x_test_a.shape)
 
-print("Training features B shape:", x_train_b.shape)
-print("Test features B shape:", x_test_b.shape)
+    print("Model B:")
 
-# 3. Preprocessing
+    print("Training features B shape:", x_train_b.shape)
+    print("Test features B shape:", x_test_b.shape)
 
-# Categorical features
-categorical_features = [
-    "hr",
-    "weekday",
-    "workingday",
-    "holiday",
-    "season",
-    "mnth",
-    "yr"
-]
+    return x_train_a, x_test_a, y_train, y_test, x_train_b, x_test_b
 
-# Numerical features for Model B
-numerical_features = [
-    "temp",
-    "hum",
-    "windspeed"
-]
+if __name__ == "__main__":
+    data = load_and_split_data()
 
-# One-hot encoding (binary) for categorical features and standard scaling (normalization) for numerical features
-preprocessor = ColumnTransformer(
-    transformers=[
-        ("cat", OneHotEncoder(handle_unknown = "ignore"), categorical_features),
-        ("num", StandardScaler(), numerical_features)
-    ]
-)
+    print("Preprocessing and splitting the data completed successfully.")
 
-print("\n--- PREPROCESSOR SUCCESSFULLY CREATED ---")
+    print("Training set size:", len(data[0]))
+    print("Testing set size:", len(data[1]))
 
-x_train_b_preprocessed = preprocessor.fit_transform(x_train_b)
-x_test_b_preprocessed = preprocessor.transform(x_test_b)
-
-print("\nDimensions of preprocessed data:")
-print("Model B - Training:", x_train_b_preprocessed.shape)
-print("Model B - Testing:", x_test_b_preprocessed.shape)
-
-print("\n--- PREPROCESSING COMPLETED ---")
+    
