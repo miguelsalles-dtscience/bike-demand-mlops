@@ -3,6 +3,11 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from src.data.prepare_data import load_and_split_data
 from src.features.preprocessor import create_preprocessor_a, create_preprocessor_b
+from pathlib import Path
+import joblib
+
+ROOT = Path(__file__).resolve().parents[2]
+MODELS_DIR = ROOT / "models"
 
 # Model evaluation function
 def evaluate_model(model, x_test, y_test):
@@ -42,6 +47,11 @@ def train_models():
     ])
     model_b.fit(x_train_b, y_train)
     metrics_b = evaluate_model(model_b, x_test_b, y_test)
+
+    # Saving the intire Pipeline (preprocessor + model) for both models
+    MODELS_DIR.mkdir(parents = True, exist_ok = True)
+    joblib.dump(model_a, MODELS_DIR / "model_a.joblib")
+    joblib.dump(model_b, MODELS_DIR / "model_b.joblib")
 
     print("\n--- MODEL EVALUATION ---")
 
