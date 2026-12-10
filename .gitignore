@@ -21,10 +21,10 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-
+# Logs
 /mlruns/
 
-
+# Arquivos do MLflow
 /mlflow.db
 /mlflow.db-shm
 /mlflow.db-wal
